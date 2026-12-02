@@ -37,21 +37,21 @@ def _j(st,q,g,f,l,o,t,k,c,m):
  if not a:m.append(st|q<<5|k<<11)
 def D(B,W,K,s,v):
  f=v&31;t=(v>>5)&31;p=v>>11;a=1<<f;e=1<<t
- if s==0:B,W=(B&~a)|e,W&~p
- else:W,B=(W&~a)|e,B&~p
+ if s:B,W=B&~p,(W&~a)|e
+ else:B,W=(B&~a)|e,W&~p
  if(v>>10)&1:K|=e
  elif(K>>f)&1:K=(K&~a)|e
  K&=~p
  return B,W,K
-def E(B,W,K,s):
- m=0;p=0;x=B
+def E(B,W,K,s,L):
+ m=0;p=0;n=(B|W).bit_count();t=247-n*3;x=B
  while x:
-  b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m+=175 if k else 100;p+=KP[q] if k else MP[q]
+  b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m+=t if k else 100;p+=KP[q] if k else MP[q]
  x=W
  while x:
-  b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m-=175 if k else 100;p-=KP[q] if k else MP[31-q]
- n=(B|W).bit_count();v=m+p+int(m*(24-n)/96)
- return(v if s==0 else-v)+4
+  b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m-=t if k else 100;p-=KP[q] if k else MP[31-q]
+ v=m+p+int(m*(24-n)/96)
+ return(v if s==0 else-v)+4+3*(len(L)-len(G(B,W,K,1-s)))
 def Z(B,W,K,s,q,g,d,a,b,p):
  N[0]+=1
  if N[0]>U:raise A
@@ -66,7 +66,7 @@ def Z(B,W,K,s,q,g,d,a,b,p):
   t=e[3]
  v=G(B,W,K,s)
  if not v:return-100000+p
- if d<=0 and not v[0]>>11:return E(B,W,K,s)
+ if d<=0 and not v[0]>>11:return E(B,W,K,s,v)
  def o(m):
   if m==t:return 1<<28
   c=m>>11
@@ -104,8 +104,7 @@ def _f(u,to,rem,g,f,l,o,c,pa):
  if not rem:return pa
  for d in range(f,l+1):
   n=S[u*4+d];e=J[u*4+d]
-  if n<0 or e<0 or not(rem>>n)&1:continue
-  if(o>>e)&1:continue
+  if e<0 or(o>>e)&1 or not(rem>>n)&1:continue
   if not g and(c>>e)&1:
    if e==to and rem==(1<<n):return pa+[e]
    continue
@@ -116,20 +115,16 @@ def M(v,B,W,K,s):
  f=v&31;t=(v>>5)&31;p=v>>11;g=(K>>f)&1
  if not p:pa=[f,t]
  else:
-  c=CR[s];w=0 if g else(0 if s==0 else 2);l=3 if g else w+1;pa=_f(f,t,p,g,w,l,(B|W)&~(1<<f),c,[f])
- return "".join("abcdefgh"[((x&3)*2+((x//4)&1))]+str(x//4+1) for x in pa)
+  c=CR[s];w=0 if g or s==0 else 2;l=3 if g else w+1;pa=_f(f,t,p,g,w,l,(B|W)&~(1<<f),c,[f])
+ return "".join(chr(97+(x&3)*2+(x//4&1))+str(x//4+1) for x in pa)
 def Q(s):
  p=s.split();b=p[0];d=0 if p[1]=='b' else 1;u=int(p[2])
  B=W=K=0
  for i,ch in enumerate(b):
-  if ch=='.':continue
-  z=1<<i
-  if ch in 'bB':B|=z
-  elif ch in 'wW':W|=z
-  if ch.isupper():K|=z
+  z=1<<i;B|=z*(ch in 'bB');W|=z*(ch in 'wW');K|=z*ch.isupper()
  return B,W,K,d,u
 def play():
- h=os.environ["MAKEFUN_ENV_URL"].split("/")[2];a,b=h.split(":");n=H(a,int(b))
+ a,b=os.environ["MAKEFUN_ENV_URL"].split("/")[2].split(":");n=H(a,int(b))
  def p(a,b):
   n.request("POST",a,body=json.dumps(b))
   r=n.getresponse();d=r.read()
