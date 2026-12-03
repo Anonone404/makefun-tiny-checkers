@@ -43,7 +43,7 @@ def D(B,W,K,s,v):
  elif(K>>f)&1:K=(K&~a)|e
  K&=~p
  return B,W,K
-def E(B,W,K,s,L):
+def E(B,W,K,s):
  m=0;p=0;n=(B|W).bit_count();t=247-n*3;x=B
  while x:
   b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m+=t if k else 100;p+=KP[q] if k else MP[q]
@@ -51,7 +51,7 @@ def E(B,W,K,s,L):
  while x:
   b=x&-x;q=b.bit_length()-1;x^=b;k=(K>>q)&1;m-=t if k else 100;p-=KP[q] if k else MP[31-q]
  v=m+p+int(m*(24-n)/96)
- return(v if s==0 else-v)+4+3*(len(L)-len(G(B,W,K,1-s)))
+ return(v if s==0 else-v)+4
 def Z(B,W,K,s,q,g,d,a,b,p):
  N[0]+=1
  if N[0]>U:raise A
@@ -66,7 +66,7 @@ def Z(B,W,K,s,q,g,d,a,b,p):
   t=e[3]
  v=G(B,W,K,s)
  if not v:return-100000+p
- if d<=0 and not v[0]>>11:return E(B,W,K,s,v)
+ if d<=0 and not v[0]>>11:return E(B,W,K,s)
  def o(m):
   if m==t:return 1<<28
   c=m>>11
